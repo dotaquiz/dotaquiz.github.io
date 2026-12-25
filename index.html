@@ -89,7 +89,7 @@ h1,h2{font-size:clamp(27px,4vw,43px);line-height:1.04;letter-spacing:-.05em;marg
 <p class="kicker">Тренировка знаний</p>
 <h1 id="menuTitle" tabindex="-1">Выбери режим</h1>
 <p class="menu-intro">До 15 раундов и 3 жизни.</p>
-</div><div class="menu-links"><button class="profile-button" id="openProfile" type="button"><span class="avatar" id="menuAvatar" aria-hidden="true">И</span><strong>Профиль</strong><span aria-hidden="true">›</span></button></div></div>
+</div></div>
 <fieldset class="time-picker">
 <legend>Время на ответ</legend>
 <div class="time-options">
@@ -115,18 +115,6 @@ h1,h2{font-size:clamp(27px,4vw,43px);line-height:1.04;letter-spacing:-.05em;marg
 <button class="mode-card build-card" id="chooseBuild" type="button"><span class="mode-symbol" aria-hidden="true">▦</span><strong>Сборка предметов</strong><span>Отметь нужные компоненты из 10 предметов.</span><span class="mode-go">Играть <span aria-hidden="true">↗</span></span></button>
 <button class="mode-card invoke-card" id="chooseInvoke" type="button"><span class="mode-symbol" aria-hidden="true">Q W E</span><strong>Invoke</strong><span>Собери заклинание Инвокера из трёх сфер.</span><span class="mode-go">Играть <span aria-hidden="true">↗</span></span></button>
 </div>
-</section>
-<section class="profile" id="profileScreen" aria-labelledby="profileTitle" hidden>
-<button class="menu-back" id="closeProfile" type="button"><span aria-hidden="true">←</span> В меню</button>
-<div class="profile-heading"><span class="avatar big-avatar" id="profileAvatar" aria-hidden="true">И</span><div><p class="kicker">Профиль игрока</p><h1 id="profileTitle" tabindex="-1">Игрок</h1></div></div>
-<form id="nameForm" class="name-form"><label for="playerName">Никнейм</label><div><input id="playerName" name="playerName" type="text" maxlength="24" placeholder="Игрок" autocomplete="off"><button type="submit" class="action">Сохранить</button></div><p id="nameStatus" role="status"></p></form>
-<div class="stats-grid">
-<div><strong id="playedTotal">0</strong><span>Партий завершено</span></div>
-<div><strong id="correctTotal">0</strong><span>Правильных ответов</span></div>
-<div><strong id="profileDaily">0 / 3</strong><span>Заданий сегодня</span></div>
-</div>
-<section class="records" aria-labelledby="recordsTitle"><h2 id="recordsTitle">Лучшие результаты</h2><dl id="bestScores"></dl></section>
-<p class="subcopy">Профиль и прогресс хранятся в этом браузере.</p>
 </section>
 <div id="game" hidden>
 <div class="gamebar"><button class="menu-back" id="backToMenu" type="button"><span aria-hidden="true">←</span> Режимы</button><span class="label" id="gameMode"></span></div>
@@ -383,18 +371,13 @@ function selectedDailyMode(day){
  return ['standard','truth','talent'][Math.floor(Date.parse(day+'T00:00:00Z')/86400000)%3];
 }
 function newDay(date){return {date,finished:0,correct:0,modeCorrect:0}}
-const freshPlayer=()=>({name:"",played:0,correct:0,best:{standard:0,truth:0,talent:0,build:0,invoke:0},daily:newDay(localDay())});
+const freshPlayer=()=>({daily:newDay(localDay())});
 function readPlayer(){
  const base=freshPlayer();
  try{
   const a=JSON.parse(localStorage.getItem(PROFILE_KEY)||'null');
   if(!a||typeof a!=='object')return base;
   const count=x=>Number.isSafeInteger(x)&&x>=0?x:0;
-  base.name=typeof a.name==='string'?a.name.trim().slice(0,24):base.name;
-  if((base.name==='Игрок'||base.name==='Player')&&!a.customName)base.name='';
-  base.customName=Boolean(a.customName);
-  base.played=count(a.played);base.correct=count(a.correct);
-  for(const key of Object.keys(base.best))base.best[key]=Math.min(modeRoundLimit(key),count(a.best?.[key]));
   if(a.daily?.date===base.daily.date){
    for(const key of ['finished','correct','modeCorrect'])base.daily[key]=count(a.daily[key]);
   }
@@ -412,12 +395,11 @@ function savePlayer(){
 function recordAnswer(right,finished){
  checkDay();
  if(right){
-  player.correct++;player.daily.correct++;
+  player.daily.correct++;
   if(mode===selectedDailyMode(player.daily.date))player.daily.modeCorrect++;
  }
  if(finished){
-  player.played++;player.daily.finished++;
-  player.best[mode]=Math.max(player.best[mode],points);
+  player.daily.finished++;
  }
  savePlayer();
 }
@@ -433,30 +415,11 @@ function dailyTasks(){
 function renderDaily(){
  const tasks=dailyTasks();const done=tasks.filter(([,value,target])=>value>=target).length;
  $('dailySummary').textContent=done+' / '+tasks.length;
- $('profileDaily').textContent=done+' / '+tasks.length;
- const avatar=Array.from(player.name||t('Игрок','Player'))[0].toLocaleUpperCase(L.lang);
- $('menuAvatar').textContent=avatar;$('profileAvatar').textContent=avatar;
  $('dailyList').replaceChildren(...tasks.map(([label,value,target])=>{
   const li=element('li',undefined,'quest'+(value>=target?' done':''));
   const progress=element('progress');progress.max=target;progress.value=Math.min(value,target);progress.setAttribute('aria-label',label);
   li.append(element('strong',label),element('span',value>=target?t("✓ Готово","✓ Complete"):value+' / '+target,'quest-count'),progress);return li;
  }));
-}
-function paintProfile(){
- renderDaily();
- $('profileTitle').textContent=player.name||t('Игрок','Player');
- $('playedTotal').textContent=player.played;
- $('correctTotal').textContent=player.correct;
- $('bestScores').replaceChildren(...Object.entries(modeNames).map(([key,title])=>{
-  const row=element('div');row.append(element('dt',title),element('dd',player.best[key]+' / '+modeRoundLimit(key)));return row;
- }));
-}
-function openProfile(){
- clearInterval(timer);state='profile';
- $('game').hidden=true;$('modeMenu').hidden=true;$('profileScreen').hidden=false;
- $('modeTag').textContent=t("Профиль","Profile");
- $('playerName').value=player.name;$('nameStatus').textContent='';
- paintProfile();$('profileTitle').focus({preventScroll:true});
 }
 function resolve(k){
  if(state!=='active')return;
@@ -499,14 +462,14 @@ function begin(selected){
  }
  mode=selected;i=0;lives=3;points=0;sec=chosenTime;timed=sec>0;
  questions=next;
- $('modeMenu').hidden=true;$('profileScreen').hidden=true;$('game').hidden=false;
+ $('modeMenu').hidden=true;$('game').hidden=false;
  $('modeTag').textContent=questions.length+t(" раундов"," rounds");
  $('gameMode').textContent=modeNames[mode];
  show();preload();start();
 }
 function menu(){
  clearInterval(timer);state='menu';
- $('game').hidden=true;$('profileScreen').hidden=true;$('modeMenu').hidden=false;
+ $('game').hidden=true;$('modeMenu').hidden=false;
  renderDaily();
  $('modeTag').textContent=t("Выбор режима","Choose a mode");
  $('menuTitle').focus({preventScroll:true});
@@ -524,15 +487,6 @@ $('castInvoke').addEventListener('click',()=>{if(mode==='invoke'&&chosenOrbs.len
 $('checkBuild').addEventListener('click',()=>{if(mode==='build'&&chosenItems.size)resolve(0)});
 $('backToMenu').addEventListener('click',menu);
 $('restart').addEventListener('click',()=>begin(mode));
-$('openProfile').addEventListener('click',openProfile);
-$('closeProfile').addEventListener('click',menu);
-$('nameForm').addEventListener('submit',event=>{
- event.preventDefault();
- player.name=$('playerName').value.replace(/\s+/gu,' ').trim().slice(0,24);
- player.customName=Boolean(player.name);
- $('playerName').value=player.name;paintProfile();
- $('nameStatus').textContent=savePlayer()?t("Никнейм сохранён.","Nickname saved."):t("Не удалось сохранить никнейм в этом браузере.","Could not save your nickname in this browser.");
-});
 const TIMER_KEY='happyGoat.dotaQuiz.timer.v1';
 const timeButtons=[...document.querySelectorAll('input[name="roundTime"]')];
 const timeValues=[15,20,25,30,0];
@@ -553,7 +507,6 @@ for(const button of timeButtons){
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)return;
  if(state==='menu')renderDaily();
- if(state==='profile')paintProfile();
 });
 renderDaily();
 </script>
