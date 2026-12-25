@@ -3,12 +3,12 @@
  'use strict';
  const key='happyGoat.language.v1';
  const page=new URL(location.href);
- const valid=value=>value==='ru'||value==='en';
- const requested=page.searchParams.get('lang');
+ const normalize=value=>{const code=String(value||'').trim().toLowerCase().split(/[-_]/)[0];return code==='ru'||code==='en'?code:null;};
+ const requested=normalize(page.searchParams.get('lang'));
  let saved=null;
  try { saved=localStorage.getItem(key); } catch {}
- const lang=valid(requested)?requested:valid(saved)?saved:'ru';
- try { if(valid(requested))localStorage.setItem(key,lang); } catch {}
+ const lang=requested||normalize(saved)||'ru';
+ try { if(requested)localStorage.setItem(key,lang); } catch {}
  document.documentElement.lang=lang;
  const isEnglish=lang==='en';
  const t=(ru,en)=>isEnglish?en:ru;
@@ -37,7 +37,11 @@
    link.addEventListener('pointerdown',()=>{link.href=url(location.href,code)});
    link.addEventListener('click',event=>{
     link.href=url(location.href,code);
-    if(code===lang&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)event.preventDefault();
+    if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    if(code===lang){event.preventDefault();return;}
+    event.preventDefault();
+    try{localStorage.setItem(key,code)}catch{}
+    location.assign(link.href);
    });
    control.append(link);
   }
@@ -46,5 +50,14 @@
   parent.append(control);
   return control;
  }
+ // Carry the current language to local pages even with browser storage disabled.
+ document.addEventListener('DOMContentLoaded',()=>{
+  for(const a of document.querySelectorAll('a[href]')){
+   if(a.closest('.hg-language'))continue;
+   const href=a.getAttribute('href');
+   if(href&&!href.startsWith('#'))a.setAttribute('href',url(href));
+  }
+ });
  window.DOTA_LOCALE={lang,isEnglish,t,mount,url};
 })();
+
