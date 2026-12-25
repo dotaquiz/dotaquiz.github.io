@@ -3,6 +3,26 @@
 <head>
 <script src="./locale.js?v=1"></script>
 <meta charset="utf-8">
+<!-- Yandex.Metrika: page-view statistics only; no session recording or click maps. -->
+<script>
+(function(){
+  var disabled=false;
+  try{disabled=localStorage.getItem('dotaquiz-analytics-optout')==='1';}catch(e){}
+  if(disabled || navigator.globalPrivacyControl === true || navigator.doNotTrack === '1') {
+    window.disableYaCounter115693106=true;
+    return;
+  }
+  (function(m,e,t,r,i,k,a){
+    m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+    m[i].l=1*new Date();
+    for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r)return;}
+    k=e.createElement(t);a=e.getElementsByTagName(t)[0];k.async=1;k.src=r;a.parentNode.insertBefore(k,a);
+  })(window,document,'script','https://mc.yandex.ru/metrika/tag.js?id=115693106','ym');
+  ym(115693106,'init',{ssr:true,clickmap:false,trackLinks:false,webvisor:false,disableYtm:true,accurateTrackBounce:true,referrer:document.referrer,url:location.href});
+})();
+</script>
+<!-- /Yandex.Metrika -->
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <meta name="description" content="Dota Quiz — пять бесплатных викторин о героях, способностях, предметах, талантах и Invoker на русском и английском языках.">
@@ -286,7 +306,7 @@ footer{text-align:center;color:#8b93a0;font-size:12px;margin-top:22px}
 <section class="result" id="result" hidden><h2 id="resultTitle" tabindex="-1"></h2><p id="score"></p><button type="button" class="action" id="restart">Сыграть заново</button></section>
 </div>
 </section>
-<footer>Неофициальная фан-викторина · изображения и данные: Valve</footer>
+<footer><span>Неофициальная фан-викторина · изображения и данные: Valve</span> · <a href="./privacy.html" style="color:inherit;text-decoration:underline">Конфиденциальность</a></footer>
 </main>
 
 <script src="./item-abilities.js?v=quiz-only-1"></script>
@@ -300,7 +320,7 @@ footer{text-align:center;color:#8b93a0;font-size:12px;margin-top:22px}
 <script>
 const L=window.DOTA_LOCALE;
 const {t}=L;
-const strings={"Викторина по Dota 2":"Dota Quiz","Выбор режима":"Choose a mode","Тренировка знаний":"Test your knowledge","Выбери режим":"Choose a mode","До 15 раундов и 3 жизни.":"Up to 15 rounds and 3 lives.","Справочник":"Guide","Профиль":"Profile","Время на ответ":"Time per round","Без времени":"No timer","15 сек.":"15 sec.","20 сек.":"20 sec.","25 сек.":"25 sec.","30 сек.":"30 sec.","Стандартная викторина":"Standard Quiz","Герои, способности и предметы. Три варианта ответа.":"Heroes, abilities and items. Three choices per question.","Играть":"Play","Правда / ложь":"True / False","Оцени утверждение. Правда слева, ложь справа.":"Decide if the statement is true (left) or false (right).","Дерево талантов":"Talent Tree","Какой из двух талантов принадлежит этому герою?":"Which of these two talents belongs to this hero?","Ежедневные задания":"Daily Challenges","Прогресс обновляется в полночь по местному времени.":"Progress resets at midnight local time.","Сборка предметов":"Item Builds","Отметь нужные компоненты из 10 предметов.":"Pick the required components from 10 items.","Собери заклинание Инвокера из трёх сфер.":"Combine three orbs to create an Invoker spell.","В меню":"Back to menu","Профиль игрока":"Player Profile","Игрок":"Player","И":"P","Никнейм":"Nickname","Сохранить":"Save","Партий завершено":"Games completed","Правильных ответов":"Correct answers","Заданий сегодня":"Challenges today","Лучшие результаты":"Best Scores","Профиль и прогресс хранятся в этом браузере.":"Your profile and progress are stored in this browser.","Режимы":"Modes","Раунд":"Round","Время":"Time","Жизни":"Lives","3 из 3 жизней":"3 of 3 lives","Портрет загаданного героя":"Hero portrait","Герои Dota 2":"Dota 2 Heroes","Вопрос":"Question","Кто изображён на картинке?":"Who is shown in the picture?","Базовые значения: уровни 1 → 4":"Base values: levels 1 → 4","Выбери все прямые компоненты. Свитки-рецепты не учитываются.":"Pick all direct components. Recipe scrolls do not count.","Выбери три сферы. Порядок не важен.":"Choose three orbs. Order does not matter.","Выбранные сферы":"Selected orbs","Убрать последнюю":"Remove last orb","15 секунд на ответ":"15 seconds to answer","Проверить сборку":"Check build","Вызвать":"Invoke","Начать":"Start","Сыграть заново":"Play again","Неофициальная фан-викторина · изображения и данные: Valve":"Unofficial fan quiz · images and game data: Valve"};
+const strings={"Викторина по Dota 2":"Dota Quiz","Выбор режима":"Choose a mode","Тренировка знаний":"Test your knowledge","Выбери режим":"Choose a mode","До 15 раундов и 3 жизни.":"Up to 15 rounds and 3 lives.","Справочник":"Guide","Профиль":"Profile","Время на ответ":"Time per round","Без времени":"No timer","15 сек.":"15 sec.","20 сек.":"20 sec.","25 сек.":"25 sec.","30 сек.":"30 sec.","Стандартная викторина":"Standard Quiz","Герои, способности и предметы. Три варианта ответа.":"Heroes, abilities and items. Three choices per question.","Играть":"Play","Правда / ложь":"True / False","Оцени утверждение. Правда слева, ложь справа.":"Decide if the statement is true (left) or false (right).","Дерево талантов":"Talent Tree","Какой из двух талантов принадлежит этому герою?":"Which of these two talents belongs to this hero?","Ежедневные задания":"Daily Challenges","Прогресс обновляется в полночь по местному времени.":"Progress resets at midnight local time.","Сборка предметов":"Item Builds","Отметь нужные компоненты из 10 предметов.":"Pick the required components from 10 items.","Собери заклинание Инвокера из трёх сфер.":"Combine three orbs to create an Invoker spell.","В меню":"Back to menu","Профиль игрока":"Player Profile","Игрок":"Player","И":"P","Никнейм":"Nickname","Сохранить":"Save","Партий завершено":"Games completed","Правильных ответов":"Correct answers","Заданий сегодня":"Challenges today","Лучшие результаты":"Best Scores","Профиль и прогресс хранятся в этом браузере.":"Your profile and progress are stored in this browser.","Режимы":"Modes","Раунд":"Round","Время":"Time","Жизни":"Lives","3 из 3 жизней":"3 of 3 lives","Портрет загаданного героя":"Hero portrait","Герои Dota 2":"Dota 2 Heroes","Вопрос":"Question","Кто изображён на картинке?":"Who is shown in the picture?","Базовые значения: уровни 1 → 4":"Base values: levels 1 → 4","Выбери все прямые компоненты. Свитки-рецепты не учитываются.":"Pick all direct components. Recipe scrolls do not count.","Выбери три сферы. Порядок не важен.":"Choose three orbs. Order does not matter.","Выбранные сферы":"Selected orbs","Убрать последнюю":"Remove last orb","15 секунд на ответ":"15 seconds to answer","Проверить сборку":"Check build","Вызвать":"Invoke","Начать":"Start","Сыграть заново":"Play again","Неофициальная фан-викторина · изображения и данные: Valve":"Unofficial fan quiz · images and game data: Valve","Конфиденциальность":"Privacy"};
 if(L.isEnglish){
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{
   acceptNode:node=>node.parentElement.closest('script,style')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT
